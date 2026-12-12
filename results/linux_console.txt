@@ -1,0 +1,578 @@
+===== Середовище =====
+Linux fedora 6.19.10-300.fc44.x86_64 #1 SMP PREEMPT_DYNAMIC Wed Mar 25 18:23:49 UTC 2026 x86_64 GNU/Linux
+model name	: 11th Gen Intel(R) Core(TM) i5-11320H @ 3.20GHz
+CPU cores: 8
+MemTotal:        7852116 kB
+g++ (GCC) 16.2.1 20261029 (Red Hat 16.2.1-3)
+qwerty
+
+===== Збирання (make) =====
+make: входимо до каталогу «/home/qwerty/LPNU/ОС/Lab07/linux_project»
+mkdir -p bin
+g++ -std=c++17 -O2 -Wall -Wextra -pthread -c common.cpp -o bin/common.o
+g++ -std=c++17 -O2 -Wall -Wextra -pthread broker.cpp bin/common.o -o bin/broker
+g++ -std=c++17 -O2 -Wall -Wextra -pthread archive.cpp bin/common.o -o bin/archive
+g++ -std=c++17 -O2 -Wall -Wextra -pthread client.cpp bin/common.o -o bin/client
+make: Залишаю каталог "/home/qwerty/LPNU/ОС/Lab07/linux_project"
+
+===== T1. IPC: три клієнти одночасно, PROBE через сервер і Archive =====
+broker PID=5281, archive PID=5283
+--- PID усіх процесів (broker, archive, A, B, C) ---
+    PID    PPID STAT COMMAND
+   5281    5244 Sl   broker
+   5283    5281 S    archive
+   5292    5244 Sl   client
+   5299    5244 Sl   client
+   5306    5244 Sl   client
+CHECK PASS: T1 Archive — нащадок broker (PPID)
+CHECK PASS: T1 канали broker<->archive (pipe у /proc)
+   lr-x------. 1 qwerty qwerty 64 гру 11 12:50 /proc/5283/fd/0 -> pipe:[48343]
+   l-wx------. 1 qwerty qwerty 64 гру 11 12:50 /proc/5283/fd/1 -> pipe:[48344]
+--- TCP-з'єднання брокера (ss) ---
+   ESTAB 0      0          127.0.0.1:60090       127.0.0.1:50707 users:(("client",pid=5292,fd=3))    
+   ESTAB 0      0          127.0.0.1:60102       127.0.0.1:50707 users:(("client",pid=5299,fd=3))    
+   ESTAB 0      0          127.0.0.1:60116       127.0.0.1:50707 users:(("client",pid=5306,fd=3))    
+   ESTAB 0      0          127.0.0.1:50707       127.0.0.1:60090 users:(("broker",pid=5281,fd=5))    
+   ESTAB 0      0          127.0.0.1:50707       127.0.0.1:60102 users:(("broker",pid=5281,fd=8))    
+   ESTAB 0      0          127.0.0.1:50707       127.0.0.1:60116 users:(("broker",pid=5281,fd=9))    
+   [A 12:50:05.424] << RES;2;OK;PROBE;tokA
+CHECK PASS: T1 PROBE A
+   [B 12:50:05.432] << RES;2;OK;PROBE;tokB
+CHECK PASS: T1 PROBE B
+   [C 12:50:05.439] << RES;2;OK;PROBE;tokC
+CHECK PASS: T1 PROBE C
+
+===== T2. Контрольний сценарій варіанта 1 =====
+   [A 12:50:05.447] << RES;3;OK;SUBSCRIBED;TEMP
+CHECK PASS: T2.1 A: SUB TEMP
+   [B 12:50:05.454] << RES;3;OK;SUBSCRIBED;BUILD
+CHECK PASS: T2.1 B: SUB BUILD
+   [A 12:50:05.458] << RES;4;OK;ALREADY;TEMP
+CHECK PASS: T2.1 A: SUB TEMP повторно (без дублювання)
+   [C 12:50:05.501] << RES;3;OK;PUBLISHED;E1;delivered=1
+CHECK PASS: T2.1 C: PUB E1 TEMP 21
+   [C 12:50:05.526] << RES;4;OK;PUBLISHED;E2;delivered=1
+CHECK PASS: T2.1 C: PUB E2 BUILD OK
+   [C 12:50:05.531] << RES;5;OK;PUBLISHED;E3;delivered=1
+CHECK PASS: T2.1 C: PUB E3 TEMP 23
+CHECK PASS: T2.2 A отримав E1 без POLL
+CHECK PASS: T2.2 A отримав E3 без POLL
+CHECK PASS: T2.2 B отримав E2
+CHECK PASS: T2.2 B не отримав TEMP-подій
+CHECK PASS: T2.2 A не отримав E2
+CHECK PASS: T2.2 порядок E1 перед E3 у A
+   [A 12:50:05.612] << RES;5;OK;UNSUBSCRIBED;TEMP
+CHECK PASS: T2.3 A: UNSUB TEMP
+   [C 12:50:05.621] << RES;6;OK;PUBLISHED;E4;delivered=0
+CHECK PASS: T2.3 C: PUB E4 TEMP 25 (delivered=0)
+   [C 12:50:05.626] << RES;7;ERR;DUPLICATE
+CHECK PASS: T2.3 C: повтор E2 -> DUPLICATE
+CHECK PASS: T2.3 A не отримав E4
+   [C 12:50:05.633] << RES;8;OK;TEMP=3,BUILD=1;SUBS=B:BUILD
+CHECK PASS: T2.4 STATS: TEMP=3, BUILD=1
+--- events.csv (Archive) ---
+time,archive_pid,event_id,topic,value,publisher
+2026-12-11 12:50:05.463,5283,E1,TEMP,21,C
+2026-12-11 12:50:05.525,5283,E2,BUILD,OK,C
+2026-12-11 12:50:05.531,5283,E3,TEMP,23,C
+2026-12-11 12:50:05.620,5283,E4,TEMP,25,C
+CHECK PASS: T2.4 events.csv: E1..E4 рівно по одному разу
+
+===== T3. Конкурентність =====
+   [C 12:50:05.647] << RES;9;OK;SUBSCRIBED;TEMP
+CHECK PASS: T3 C: SUB TEMP
+   [C 12:50:05.692] << RES;10;OK;PROBE;tokC2
+CHECK PASS: T3 PROBE від C під час публікацій
+CHECK PASS: T3 A: E5 прийнято
+CHECK PASS: T3 B: E6 прийнято
+CHECK PASS: T3 C отримав E5
+CHECK PASS: T3 C отримав E6
+   [A 12:50:05.715] << RES;7;OK;PUBLISHED;E7;delivered=1
+   [B 12:50:05.715] << RES;5;ERR;DUPLICATE
+   E7: OK=1, DUPLICATE=1
+CHECK PASS: T3 гонка E7: рівно один OK і один DUPLICATE
+   [C 12:50:05.726] << RES;11;OK;TEMP=5,BUILD=2;SUBS=C:TEMP,B:BUILD
+CHECK PASS: T3 STATS: TEMP=5, BUILD=2
+
+===== T4. Валідація =====
+   [A 12:50:05.731] << RES;8;ERR;UNKNOWN_OP
+CHECK PASS: T4 невідома команда
+   [A 12:50:05.737] << RES;9;ERR;NOT_FOUND
+CHECK PASS: T4 невідома тема
+   [A 12:50:05.742] << RES;10;ERR;BAD_REQUEST
+CHECK PASS: T4 бракує аргументу
+   [A 12:50:05.746] << RES;11;ERR;BAD_REQUEST
+CHECK PASS: T4 недопустимий символ у value
+   [A 12:50:05.750] << RES;12;ERR;BAD_STATE
+CHECK PASS: T4 UNSUB без підписки
+   [A 12:50:05.755] << RES;0;ERR;BAD_REQUEST
+CHECK PASS: T4 рядок не за протоколом
+   [A 12:50:06.055] << RES;1;ERR;BAD_REQUEST
+CHECK PASS: T4 повторний request_id
+--- другий процес з ID A ---
+   [A 12:50:06.094] ** pid=5591 connected to 127.0.0.1:50707
+   [A 12:50:06.094] >> REQ;1;A;HELLO
+   [A 12:50:06.094] << RES;1;ERR;DUPLICATE
+   [A 12:50:06.094] !! HELLO rejected, exit
+   [A 12:50:06.094] !! connection closed: EOF
+CHECK PASS: T4 повторний ID A -> DUPLICATE
+   [A 12:50:06.356] << RES;13;OK;PROBE;alive
+CHECK PASS: T4 сеанс A працює далі
+
+===== T5. Розрив з'єднання без QUIT =====
+CHECK PASS: T5 broker виявив EOF B
+   [C 12:50:06.390] << RES;12;OK;TEMP=5,BUILD=2;SUBS=C:TEMP
+CHECK PASS: T5 підписка B звільнена
+   [C 12:50:06.409] << RES;13;OK;PUBLISHED;E8;delivered=0
+CHECK PASS: T5 PUB BUILD після розриву: delivered=0
+   [A 12:50:06.462] << RES;14;OK;PROBE;afterB
+CHECK PASS: T5 A працює далі
+CHECK PASS: T5 ID B знову вільний
+--- клієнт A (повний вивід) ---
+[A 12:50:05.193] ** pid=5292 connected to 127.0.0.1:50707
+[A 12:50:05.193] >> REQ;1;A;HELLO
+[A 12:50:05.193] << RES;1;OK;WELCOME;A;5281
+[A 12:50:05.424] >> REQ;2;A;PROBE;tokA
+[A 12:50:05.424] << RES;2;OK;PROBE;tokA
+[A 12:50:05.446] >> REQ;3;A;SUB;TEMP
+[A 12:50:05.447] << RES;3;OK;SUBSCRIBED;TEMP
+[A 12:50:05.458] >> REQ;4;A;SUB;TEMP
+[A 12:50:05.458] << RES;4;OK;ALREADY;TEMP
+[A 12:50:05.501] << EVT;EVENT;E1;TEMP;21
+[A 12:50:05.531] << EVT;EVENT;E3;TEMP;23
+[A 12:50:05.612] >> REQ;5;A;UNSUB;TEMP
+[A 12:50:05.612] << RES;5;OK;UNSUBSCRIBED;TEMP
+[A 12:50:05.649] >> REQ;6;A;PUB;E5;TEMP;30
+[A 12:50:05.650] << RES;6;OK;PUBLISHED;E5;delivered=1
+[A 12:50:05.714] >> REQ;7;A;PUB;E7;BUILD;race
+[A 12:50:05.715] << RES;7;OK;PUBLISHED;E7;delivered=1
+[A 12:50:05.731] >> REQ;8;A;FOO
+[A 12:50:05.731] << RES;8;ERR;UNKNOWN_OP
+[A 12:50:05.736] >> REQ;9;A;PUB;E8;COLD;1
+[A 12:50:05.737] << RES;9;ERR;NOT_FOUND
+[A 12:50:05.741] >> REQ;10;A;PUB;E8;TEMP
+[A 12:50:05.742] << RES;10;ERR;BAD_REQUEST
+[A 12:50:05.746] >> REQ;11;A;PUB;E8;TEMP;a,b
+[A 12:50:05.746] << RES;11;ERR;BAD_REQUEST
+[A 12:50:05.750] >> REQ;12;A;UNSUB;BUILD
+[A 12:50:05.750] << RES;12;ERR;BAD_STATE
+[A 12:50:05.755] >> hello world   (raw)
+[A 12:50:05.755] << RES;0;ERR;BAD_REQUEST
+[A 12:50:06.055] >> REQ;1;A;STATS   (raw)
+[A 12:50:06.055] << RES;1;ERR;BAD_REQUEST
+[A 12:50:06.355] >> REQ;13;A;PROBE;alive
+[A 12:50:06.356] << RES;13;OK;PROBE;alive
+[A 12:50:06.462] >> REQ;14;A;PROBE;afterB
+[A 12:50:06.462] << RES;14;OK;PROBE;afterB
+[A 12:50:06.476] >> REQ;15;A;QUIT
+[A 12:50:06.476] << RES;15;OK;BYE
+[A 12:50:06.476] ** exit
+--- клієнт B ---
+[B 12:50:05.251] ** pid=5299 connected to 127.0.0.1:50707
+[B 12:50:05.251] >> REQ;1;B;HELLO
+[B 12:50:05.251] << RES;1;OK;WELCOME;B;5281
+[B 12:50:05.432] >> REQ;2;B;PROBE;tokB
+[B 12:50:05.432] << RES;2;OK;PROBE;tokB
+[B 12:50:05.453] >> REQ;3;B;SUB;BUILD
+[B 12:50:05.454] << RES;3;OK;SUBSCRIBED;BUILD
+[B 12:50:05.526] << EVT;EVENT;E2;BUILD;OK
+[B 12:50:05.649] >> REQ;4;B;PUB;E6;TEMP;31
+[B 12:50:05.650] << RES;4;OK;PUBLISHED;E6;delivered=1
+[B 12:50:05.714] >> REQ;5;B;PUB;E7;BUILD;race
+[B 12:50:05.715] << RES;5;ERR;DUPLICATE
+[B 12:50:05.715] << EVT;EVENT;E7;BUILD;race
+[B 12:50:06.384] ** dropping connection WITHOUT QUIT
+--- клієнт C ---
+[C 12:50:05.310] ** pid=5306 connected to 127.0.0.1:50707
+[C 12:50:05.310] >> REQ;1;C;HELLO
+[C 12:50:05.310] << RES;1;OK;WELCOME;C;5281
+[C 12:50:05.439] >> REQ;2;C;PROBE;tokC
+[C 12:50:05.439] << RES;2;OK;PROBE;tokC
+[C 12:50:05.463] >> REQ;3;C;PUB;E1;TEMP;21
+[C 12:50:05.501] << RES;3;OK;PUBLISHED;E1;delivered=1
+[C 12:50:05.525] >> REQ;4;C;PUB;E2;BUILD;OK
+[C 12:50:05.526] << RES;4;OK;PUBLISHED;E2;delivered=1
+[C 12:50:05.531] >> REQ;5;C;PUB;E3;TEMP;23
+[C 12:50:05.531] << RES;5;OK;PUBLISHED;E3;delivered=1
+[C 12:50:05.620] >> REQ;6;C;PUB;E4;TEMP;25
+[C 12:50:05.621] << RES;6;OK;PUBLISHED;E4;delivered=0
+[C 12:50:05.625] >> REQ;7;C;PUB;E2;BUILD;OK
+[C 12:50:05.626] << RES;7;ERR;DUPLICATE
+[C 12:50:05.632] >> REQ;8;C;STATS
+[C 12:50:05.633] << RES;8;OK;TEMP=3,BUILD=1;SUBS=B:BUILD
+[C 12:50:05.646] >> REQ;9;C;SUB;TEMP
+[C 12:50:05.647] << RES;9;OK;SUBSCRIBED;TEMP
+[C 12:50:05.651] >> REQ;10;C;PROBE;tokC2
+[C 12:50:05.651] << EVT;EVENT;E5;TEMP;30
+[C 12:50:05.651] << EVT;EVENT;E6;TEMP;31
+[C 12:50:05.692] << RES;10;OK;PROBE;tokC2
+[C 12:50:05.726] >> REQ;11;C;STATS
+[C 12:50:05.726] << RES;11;OK;TEMP=5,BUILD=2;SUBS=C:TEMP,B:BUILD
+[C 12:50:06.390] >> REQ;12;C;STATS
+[C 12:50:06.390] << RES;12;OK;TEMP=5,BUILD=2;SUBS=C:TEMP
+[C 12:50:06.398] >> REQ;13;C;PUB;E8;BUILD;x
+[C 12:50:06.409] << RES;13;OK;PUBLISHED;E8;delivered=0
+[C 12:50:06.476] >> REQ;14;C;QUIT
+[C 12:50:06.476] << RES;14;OK;BYE
+[C 12:50:06.476] ** exit
+broker exit code: 0
+----- broker_console.txt -----
+[archive] pid=5283 started, file=/home/qwerty/LPNU/ОС/Lab07/run_linux/main/events.csv
+[broker 12:50:05.132] pid=5281 archive_pid=5283 listening 127.0.0.1:50707
+[broker 12:50:05.193] connection from 127.0.0.1:60090
+[broker 12:50:05.193] A #1 HELLO -> OK
+[broker 12:50:05.251] connection from 127.0.0.1:60102
+[broker 12:50:05.251] B #1 HELLO -> OK
+[broker 12:50:05.310] connection from 127.0.0.1:60116
+[broker 12:50:05.310] C #1 HELLO -> OK
+[broker 12:50:05.447] A #3 SUB TEMP -> OK SUBSCRIBED
+[broker 12:50:05.454] B #3 SUB BUILD -> OK SUBSCRIBED
+[broker 12:50:05.458] A #4 SUB TEMP -> OK ALREADY
+[broker 12:50:05.501] C #3 PUB E1 -> OK E1 TEMP delivered=1
+[broker 12:50:05.526] C #4 PUB E2 -> OK E2 BUILD delivered=1
+[broker 12:50:05.531] C #5 PUB E3 -> OK E3 TEMP delivered=1
+[broker 12:50:05.612] A #5 UNSUB TEMP -> OK UNSUBSCRIBED
+[broker 12:50:05.621] C #6 PUB E4 -> OK E4 TEMP delivered=0
+[broker 12:50:05.626] C #7 PUB E2 -> ERR DUPLICATE
+[broker 12:50:05.633] C #8 STATS -> OK TEMP=3,BUILD=1
+[broker 12:50:05.647] C #9 SUB TEMP -> OK SUBSCRIBED
+[broker 12:50:05.650] A #6 PUB E5 -> OK E5 TEMP delivered=1
+[broker 12:50:05.650] B #4 PUB E6 -> OK E6 TEMP delivered=1
+[broker 12:50:05.715] B #5 PUB E7 -> ERR DUPLICATE
+[broker 12:50:05.715] A #7 PUB E7 -> OK E7 BUILD delivered=1
+[broker 12:50:05.726] C #11 STATS -> OK TEMP=5,BUILD=2
+[broker 12:50:05.731] A #8 FOO -> ERR UNKNOWN_OP
+[broker 12:50:05.737] A #9 PUB E8 -> ERR NOT_FOUND
+[broker 12:50:05.742] A #10 PUB E8 -> ERR BAD_REQUEST
+[broker 12:50:05.746] A #11 PUB E8 -> ERR BAD_REQUEST
+[broker 12:50:05.750] A #12 UNSUB BUILD -> ERR BAD_STATE
+[broker 12:50:06.094] connection from 127.0.0.1:60118
+[broker 12:50:06.094] 127.0.0.1:60118 HELLO A -> ERR DUPLICATE
+[broker 12:50:06.094] 127.0.0.1:60118 connection lost: EOF (без QUIT), resources released
+[broker 12:50:06.384] B connection lost: EOF (без QUIT), resources released
+[broker 12:50:06.390] C #12 STATS -> OK TEMP=5,BUILD=2
+[broker 12:50:06.409] C #13 PUB E8 -> OK E8 BUILD delivered=0
+[broker 12:50:06.473] connection from 127.0.0.1:60134
+[broker 12:50:06.474] B #1 HELLO -> OK
+[broker 12:50:06.474] B #2 STATS -> OK TEMP=5,BUILD=3
+[broker 12:50:06.474] B #3 QUIT -> OK
+[broker 12:50:06.474] B disconnected (QUIT)
+[broker 12:50:06.476] A #15 QUIT -> OK
+[broker 12:50:06.476] A disconnected (QUIT)
+[broker 12:50:06.476] C #14 QUIT -> OK
+[broker 12:50:06.476] C disconnected (QUIT)
+[broker 12:50:06.479] signal Terminated, shutting down
+[archive] pid=5283 exit code=0
+[broker 12:50:06.479] archive pid=5283 exited code=0
+[broker 12:50:06.479] stopped
+------------------------------
+CHECK PASS: T5 Archive завершився коректно (code=0)
+
+===== T6. Завершення помічника Archive =====
+broker PID=5661, archive PID=5664
+   [A 12:50:06.603] << RES;2;OK;PROBE;before
+CHECK PASS: T6 PROBE до завершення
+kill -TERM 5664 (власний процес Archive)
+CHECK PASS: T6 broker зафіксував завершення Archive
+   [A 12:50:06.614] << RES;3;ERR;HELPER_ERROR
+CHECK PASS: T6 PROBE -> HELPER_ERROR
+   [A 12:50:06.623] << RES;4;ERR;HELPER_ERROR
+CHECK PASS: T6 PUB -> HELPER_ERROR
+   [A 12:50:06.631] << RES;5;OK;TEMP=0,BUILD=0;SUBS=-
+CHECK PASS: T6 STATS (безпечна операція) працює
+   [A 12:50:06.639] << RES;6;OK;pid=5661;archive_pid=5664;archive=dead;cpu_ms=3;rss_kb=4452;clients=1
+CHECK PASS: T6 DIAG: archive=dead
+[A 12:50:06.546] ** pid=5672 connected to 127.0.0.1:50707
+[A 12:50:06.546] >> REQ;1;A;HELLO
+[A 12:50:06.546] << RES;1;OK;WELCOME;A;5661
+[A 12:50:06.603] >> REQ;2;A;PROBE;before
+[A 12:50:06.603] << RES;2;OK;PROBE;before
+[A 12:50:06.614] >> REQ;3;A;PROBE;after
+[A 12:50:06.614] << RES;3;ERR;HELPER_ERROR
+[A 12:50:06.622] >> REQ;4;A;PUB;E1;TEMP;1
+[A 12:50:06.623] << RES;4;ERR;HELPER_ERROR
+[A 12:50:06.631] >> REQ;5;A;STATS
+[A 12:50:06.631] << RES;5;OK;TEMP=0,BUILD=0;SUBS=-
+[A 12:50:06.638] >> REQ;6;A;DIAG
+[A 12:50:06.639] << RES;6;OK;pid=5661;archive_pid=5664;archive=dead;cpu_ms=3;rss_kb=4452;clients=1
+[A 12:50:06.644] >> REQ;7;A;QUIT
+[A 12:50:06.644] << RES;7;OK;BYE
+[A 12:50:06.644] ** exit
+broker exit code: 0
+----- broker_console.txt -----
+[archive] pid=5664 started, file=/home/qwerty/LPNU/ОС/Lab07/run_linux/t6/events.csv
+[broker 12:50:06.485] pid=5661 archive_pid=5664 listening 127.0.0.1:50707
+[broker 12:50:06.546] connection from 127.0.0.1:60144
+[broker 12:50:06.546] A #1 HELLO -> OK
+[broker 12:50:06.609] archive pid=5664 killed by signal 15
+[broker 12:50:06.614] A #3 PROBE after -> ERR HELPER_ERROR
+[broker 12:50:06.623] A #4 PUB E1 -> ERR HELPER_ERROR
+[broker 12:50:06.631] A #5 STATS -> OK TEMP=0,BUILD=0
+[broker 12:50:06.639] A #6 DIAG -> OK
+[broker 12:50:06.644] A #7 QUIT -> OK
+[broker 12:50:06.644] A disconnected (QUIT)
+[broker 12:50:06.645] signal Terminated, shutting down
+[broker 12:50:06.645] stopped
+------------------------------
+
+===== T7. Навантаження: 1, 5, 10 клієнтів x 50 PROBE (3 повтори) =====
+broker PID=5723, archive PID=5726
+N=1 S/E=50/0 T=0.0029 s RTT_avg=0.058 ms S/T=17088.2 req/s CPU=2 ms RAM=4404 KB
+N=5 S/E=250/0 T=0.0051 s RTT_avg=0.093 ms S/T=48990.8 req/s CPU=6 ms RAM=4624 KB
+N=10 S/E=500/0 T=0.0106 s RTT_avg=0.200 ms S/T=47348.5 req/s CPU=14 ms RAM=4784 KB
+N=1 S/E=50/0 T=0.0016 s RTT_avg=0.032 ms S/T=30712.5 req/s CPU=1 ms RAM=4812 KB
+N=5 S/E=250/0 T=0.0046 s RTT_avg=0.087 ms S/T=53786.6 req/s CPU=7 ms RAM=4892 KB
+N=10 S/E=500/0 T=0.0115 s RTT_avg=0.216 ms S/T=43546.4 req/s CPU=14 ms RAM=5032 KB
+N=1 S/E=50/0 T=0.0018 s RTT_avg=0.035 ms S/T=28409.1 req/s CPU=1 ms RAM=5056 KB
+N=5 S/E=250/0 T=0.0049 s RTT_avg=0.096 ms S/T=51334.7 req/s CPU=7 ms RAM=5132 KB
+N=10 S/E=500/0 T=0.0103 s RTT_avg=0.194 ms S/T=48332.5 req/s CPU=14 ms RAM=5268 KB
+broker exit code: 0
+----- broker_console.txt -----
+[archive] pid=5726 started, file=/home/qwerty/LPNU/ОС/Lab07/run_linux/t7/events.csv
+[broker 12:50:06.652] pid=5723 archive_pid=5726 listening 127.0.0.1:50707
+[broker 12:50:06.710] connection from 127.0.0.1:60156
+[broker 12:50:06.710] connection from 127.0.0.1:60172
+[broker 12:50:06.710] L1 #1 HELLO -> OK
+[broker 12:50:06.711] - #1 DIAG -> OK
+[broker 12:50:06.714] - #2 DIAG -> OK
+[broker 12:50:06.714] L1 #52 QUIT -> OK
+[broker 12:50:06.714] L1 disconnected (QUIT)
+[broker 12:50:06.714] 127.0.0.1:60156 connection lost: EOF (без QUIT), resources released
+[broker 12:50:06.716] connection from 127.0.0.1:60182
+[broker 12:50:06.716] connection from 127.0.0.1:60190
+[broker 12:50:06.716] connection from 127.0.0.1:60206
+[broker 12:50:06.716] L1 #1 HELLO -> OK
+[broker 12:50:06.716] connection from 127.0.0.1:60208
+[broker 12:50:06.716] L3 #1 HELLO -> OK
+[broker 12:50:06.716] connection from 127.0.0.1:60228
+[broker 12:50:06.716] connection from 127.0.0.1:60232
+[broker 12:50:06.716] L2 #1 HELLO -> OK
+[broker 12:50:06.716] L4 #1 HELLO -> OK
+[broker 12:50:06.716] L5 #1 HELLO -> OK
+[broker 12:50:06.716] - #1 DIAG -> OK
+[broker 12:50:06.722] - #2 DIAG -> OK
+[broker 12:50:06.722] L5 #52 QUIT -> OK
+[broker 12:50:06.722] L2 #52 QUIT -> OK
+[broker 12:50:06.722] L1 #52 QUIT -> OK
+[broker 12:50:06.722] L4 #52 QUIT -> OK
+[broker 12:50:06.722] L5 disconnected (QUIT)
+[broker 12:50:06.722] L2 disconnected (QUIT)
+[broker 12:50:06.722] L1 disconnected (QUIT)
+[broker 12:50:06.722] L4 disconnected (QUIT)
+[broker 12:50:06.722] L3 #52 QUIT -> OK
+[broker 12:50:06.722] L3 disconnected (QUIT)
+[broker 12:50:06.722] 127.0.0.1:60182 connection lost: EOF (без QUIT), resources released
+[broker 12:50:06.723] connection from 127.0.0.1:60238
+[broker 12:50:06.723] connection from 127.0.0.1:60240
+[broker 12:50:06.724] connection from 127.0.0.1:60252
+[broker 12:50:06.724] L1 #1 HELLO -> OK
+[broker 12:50:06.724] connection from 127.0.0.1:60254
+[broker 12:50:06.724] L2 #1 HELLO -> OK
+[broker 12:50:06.724] connection from 127.0.0.1:60264
+[broker 12:50:06.724] L3 #1 HELLO -> OK
+[broker 12:50:06.724] connection from 127.0.0.1:60276
+[broker 12:50:06.724] L4 #1 HELLO -> OK
+[broker 12:50:06.724] connection from 127.0.0.1:60282
+[broker 12:50:06.724] L5 #1 HELLO -> OK
+[broker 12:50:06.724] connection from 127.0.0.1:60298
+[broker 12:50:06.724] connection from 127.0.0.1:60314
+[broker 12:50:06.724] L6 #1 HELLO -> OK
+[broker 12:50:06.724] L8 #1 HELLO -> OK
+[broker 12:50:06.724] connection from 127.0.0.1:60332
+[broker 12:50:06.724] connection from 127.0.0.1:60328
+[broker 12:50:06.724] L9 #1 HELLO -> OK
+[broker 12:50:06.724] L7 #1 HELLO -> OK
+[broker 12:50:06.724] L10 #1 HELLO -> OK
+[broker 12:50:06.724] - #1 DIAG -> OK
+[broker 12:50:06.735] - #2 DIAG -> OK
+[broker 12:50:06.735] L2 #52 QUIT -> OK
+[broker 12:50:06.735] L6 #52 QUIT -> OK
+[broker 12:50:06.735] L2 disconnected (QUIT)
+[broker 12:50:06.735] L6 disconnected (QUIT)
+[broker 12:50:06.735] L8 #52 QUIT -> OK
+[broker 12:50:06.735] L5 #52 QUIT -> OK
+[broker 12:50:06.735] L4 #52 QUIT -> OK
+[broker 12:50:06.735] L8 disconnected (QUIT)
+[broker 12:50:06.735] L9 #52 QUIT -> OK
+[broker 12:50:06.735] L1 #52 QUIT -> OK
+[broker 12:50:06.735] L5 disconnected (QUIT)
+[broker 12:50:06.735] L4 disconnected (QUIT)
+[broker 12:50:06.735] L7 #52 QUIT -> OK
+[broker 12:50:06.735] L1 disconnected (QUIT)
+[broker 12:50:06.735] L7 disconnected (QUIT)
+[broker 12:50:06.735] L9 disconnected (QUIT)
+[broker 12:50:06.735] L3 #52 QUIT -> OK
+[broker 12:50:06.735] L10 #52 QUIT -> OK
+[broker 12:50:06.735] L3 disconnected (QUIT)
+[broker 12:50:06.735] L10 disconnected (QUIT)
+[broker 12:50:06.735] 127.0.0.1:60238 connection lost: EOF (без QUIT), resources released
+[broker 12:50:06.737] connection from 127.0.0.1:60334
+[broker 12:50:06.737] connection from 127.0.0.1:60338
+[broker 12:50:06.737] L1 #1 HELLO -> OK
+[broker 12:50:06.737] - #1 DIAG -> OK
+[broker 12:50:06.740] - #2 DIAG -> OK
+[broker 12:50:06.740] L1 #52 QUIT -> OK
+[broker 12:50:06.740] L1 disconnected (QUIT)
+[broker 12:50:06.740] 127.0.0.1:60334 connection lost: EOF (без QUIT), resources released
+[broker 12:50:06.742] connection from 127.0.0.1:60352
+[broker 12:50:06.742] connection from 127.0.0.1:60364
+[broker 12:50:06.742] connection from 127.0.0.1:60370
+[broker 12:50:06.742] connection from 127.0.0.1:60382
+[broker 12:50:06.742] L1 #1 HELLO -> OK
+[broker 12:50:06.742] connection from 127.0.0.1:60398
+[broker 12:50:06.742] L2 #1 HELLO -> OK
+[broker 12:50:06.742] connection from 127.0.0.1:60410
+[broker 12:50:06.742] L3 #1 HELLO -> OK
+[broker 12:50:06.742] L4 #1 HELLO -> OK
+[broker 12:50:06.742] L5 #1 HELLO -> OK
+[broker 12:50:06.742] - #1 DIAG -> OK
+[broker 12:50:06.748] - #2 DIAG -> OK
+[broker 12:50:06.748] L2 #52 QUIT -> OK
+[broker 12:50:06.748] L1 #52 QUIT -> OK
+[broker 12:50:06.748] L1 disconnected (QUIT)
+[broker 12:50:06.748] L4 #52 QUIT -> OK
+[broker 12:50:06.748] L2 disconnected (QUIT)
+[broker 12:50:06.748] L3 #52 QUIT -> OK
+[broker 12:50:06.748] L4 disconnected (QUIT)
+[broker 12:50:06.748] L3 disconnected (QUIT)
+[broker 12:50:06.748] L5 #52 QUIT -> OK
+[broker 12:50:06.748] 127.0.0.1:60352 connection lost: EOF (без QUIT), resources released
+[broker 12:50:06.748] L5 disconnected (QUIT)
+[broker 12:50:06.749] connection from 127.0.0.1:60420
+[broker 12:50:06.749] connection from 127.0.0.1:60442
+[broker 12:50:06.750] connection from 127.0.0.1:60434
+[broker 12:50:06.750] L2 #1 HELLO -> OK
+[broker 12:50:06.750] L1 #1 HELLO -> OK
+[broker 12:50:06.750] connection from 127.0.0.1:60444
+[broker 12:50:06.750] connection from 127.0.0.1:60448
+[broker 12:50:06.750] L3 #1 HELLO -> OK
+[broker 12:50:06.750] connection from 127.0.0.1:60460
+[broker 12:50:06.750] connection from 127.0.0.1:60476
+[broker 12:50:06.750] L4 #1 HELLO -> OK
+[broker 12:50:06.750] L5 #1 HELLO -> OK
+[broker 12:50:06.750] connection from 127.0.0.1:60482
+[broker 12:50:06.750] L7 #1 HELLO -> OK
+[broker 12:50:06.750] connection from 127.0.0.1:60484
+[broker 12:50:06.750] connection from 127.0.0.1:60486
+[broker 12:50:06.750] L8 #1 HELLO -> OK
+[broker 12:50:06.750] connection from 127.0.0.1:60500
+[broker 12:50:06.750] L9 #1 HELLO -> OK
+[broker 12:50:06.750] L10 #1 HELLO -> OK
+[broker 12:50:06.750] L6 #1 HELLO -> OK
+[broker 12:50:06.750] - #1 DIAG -> OK
+[broker 12:50:06.762] - #2 DIAG -> OK
+[broker 12:50:06.762] L5 #52 QUIT -> OK
+[broker 12:50:06.762] L5 disconnected (QUIT)
+[broker 12:50:06.762] L1 #52 QUIT -> OK
+[broker 12:50:06.762] L1 disconnected (QUIT)
+[broker 12:50:06.762] L7 #52 QUIT -> OK
+[broker 12:50:06.762] L10 #52 QUIT -> OK
+[broker 12:50:06.762] L3 #52 QUIT -> OK
+[broker 12:50:06.762] L7 disconnected (QUIT)
+[broker 12:50:06.762] L8 #52 QUIT -> OK
+[broker 12:50:06.762] L10 disconnected (QUIT)
+[broker 12:50:06.762] L6 #52 QUIT -> OK
+[broker 12:50:06.762] L3 disconnected (QUIT)
+[broker 12:50:06.762] L4 #52 QUIT -> OK
+[broker 12:50:06.762] L2 #52 QUIT -> OK
+[broker 12:50:06.762] L9 #52 QUIT -> OK
+[broker 12:50:06.762] L4 disconnected (QUIT)
+[broker 12:50:06.762] L6 disconnected (QUIT)
+[broker 12:50:06.762] L2 disconnected (QUIT)
+[broker 12:50:06.762] L9 disconnected (QUIT)
+[broker 12:50:06.762] 127.0.0.1:60420 connection lost: EOF (без QUIT), resources released
+[broker 12:50:06.762] L8 disconnected (QUIT)
+[broker 12:50:06.764] connection from 127.0.0.1:60508
+[broker 12:50:06.764] connection from 127.0.0.1:60524
+[broker 12:50:06.764] L1 #1 HELLO -> OK
+[broker 12:50:06.764] - #1 DIAG -> OK
+[broker 12:50:06.767] - #2 DIAG -> OK
+[broker 12:50:06.767] L1 #52 QUIT -> OK
+[broker 12:50:06.767] L1 disconnected (QUIT)
+[broker 12:50:06.767] 127.0.0.1:60508 connection lost: EOF (без QUIT), resources released
+[broker 12:50:06.768] connection from 127.0.0.1:60536
+[broker 12:50:06.768] connection from 127.0.0.1:60542
+[broker 12:50:06.768] connection from 127.0.0.1:60544
+[broker 12:50:06.768] L1 #1 HELLO -> OK
+[broker 12:50:06.768] connection from 127.0.0.1:60566
+[broker 12:50:06.769] connection from 127.0.0.1:60554
+[broker 12:50:06.769] L2 #1 HELLO -> OK
+[broker 12:50:06.769] connection from 127.0.0.1:60568
+[broker 12:50:06.769] L4 #1 HELLO -> OK
+[broker 12:50:06.769] L3 #1 HELLO -> OK
+[broker 12:50:06.769] L5 #1 HELLO -> OK
+[broker 12:50:06.769] - #1 DIAG -> OK
+[broker 12:50:06.774] - #2 DIAG -> OK
+[broker 12:50:06.774] L3 #52 QUIT -> OK
+[broker 12:50:06.774] L1 #52 QUIT -> OK
+[broker 12:50:06.774] L3 disconnected (QUIT)
+[broker 12:50:06.774] L1 disconnected (QUIT)
+[broker 12:50:06.774] L4 #52 QUIT -> OK
+[broker 12:50:06.774] L2 #52 QUIT -> OK
+[broker 12:50:06.774] L4 disconnected (QUIT)
+[broker 12:50:06.774] L5 #52 QUIT -> OK
+[broker 12:50:06.774] L2 disconnected (QUIT)
+[broker 12:50:06.774] 127.0.0.1:60536 connection lost: EOF (без QUIT), resources released
+[broker 12:50:06.774] L5 disconnected (QUIT)
+[broker 12:50:06.776] connection from 127.0.0.1:60582
+[broker 12:50:06.776] connection from 127.0.0.1:60598
+[broker 12:50:06.776] connection from 127.0.0.1:60602
+[broker 12:50:06.776] connection from 127.0.0.1:60604
+[broker 12:50:06.776] L1 #1 HELLO -> OK
+[broker 12:50:06.776] L2 #1 HELLO -> OK
+[broker 12:50:06.776] connection from 127.0.0.1:60628
+[broker 12:50:06.776] connection from 127.0.0.1:60636
+[broker 12:50:06.776] L3 #1 HELLO -> OK
+[broker 12:50:06.776] connection from 127.0.0.1:60652
+[broker 12:50:06.776] L4 #1 HELLO -> OK
+[broker 12:50:06.776] L5 #1 HELLO -> OK
+[broker 12:50:06.776] connection from 127.0.0.1:60638
+[broker 12:50:06.776] L7 #1 HELLO -> OK
+[broker 12:50:06.776] connection from 127.0.0.1:60666
+[broker 12:50:06.776] connection from 127.0.0.1:60668
+[broker 12:50:06.776] L6 #1 HELLO -> OK
+[broker 12:50:06.776] L8 #1 HELLO -> OK
+[broker 12:50:06.776] connection from 127.0.0.1:60680
+[broker 12:50:06.776] L10 #1 HELLO -> OK
+[broker 12:50:06.776] L9 #1 HELLO -> OK
+[broker 12:50:06.777] - #1 DIAG -> OK
+[broker 12:50:06.787] - #2 DIAG -> OK
+[broker 12:50:06.787] L6 #52 QUIT -> OK
+[broker 12:50:06.787] L3 #52 QUIT -> OK
+[broker 12:50:06.787] L7 #52 QUIT -> OK
+[broker 12:50:06.787] L3 disconnected (QUIT)
+[broker 12:50:06.787] L7 disconnected (QUIT)
+[broker 12:50:06.787] L10 #52 QUIT -> OK
+[broker 12:50:06.787] L6 disconnected (QUIT)
+[broker 12:50:06.787] L10 disconnected (QUIT)
+[broker 12:50:06.787] L5 #52 QUIT -> OK
+[broker 12:50:06.787] L9 #52 QUIT -> OK
+[broker 12:50:06.787] L8 #52 QUIT -> OK
+[broker 12:50:06.787] L9 disconnected (QUIT)
+[broker 12:50:06.787] L1 #52 QUIT -> OK
+[broker 12:50:06.787] L4 #52 QUIT -> OK
+[broker 12:50:06.787] L5 disconnected (QUIT)
+[broker 12:50:06.787] L1 disconnected (QUIT)
+[broker 12:50:06.787] L8 disconnected (QUIT)
+[broker 12:50:06.787] L4 disconnected (QUIT)
+[broker 12:50:06.787] L2 #52 QUIT -> OK
+[broker 12:50:06.788] 127.0.0.1:60582 connection lost: EOF (без QUIT), resources released
+[broker 12:50:06.788] L2 disconnected (QUIT)
+[broker 12:50:06.788] signal Terminated, shutting down
+[archive] pid=5726 exit code=0
+[broker 12:50:06.788] archive pid=5726 exited code=0
+[broker 12:50:06.788] stopped
+------------------------------
+--- linux_t7.csv ---
+N,S,E,T_s,RTT_ms,thr_rps,cpu_ms,rss_kb
+1,50,0,0.0029,0.058,17088.2,2,4404
+5,250,0,0.0051,0.093,48990.8,6,4624
+10,500,0,0.0106,0.200,47348.5,14,4784
+1,50,0,0.0016,0.032,30712.5,1,4812
+5,250,0,0.0046,0.087,53786.6,7,4892
+10,500,0,0.0115,0.216,43546.4,14,5032
+1,50,0,0.0018,0.035,28409.1,1,5056
+5,250,0,0.0049,0.096,51334.7,7,5132
+10,500,0,0.0103,0.194,48332.5,14,5268
+
+===== Підсумок: PASS=52 FAIL=0 =====

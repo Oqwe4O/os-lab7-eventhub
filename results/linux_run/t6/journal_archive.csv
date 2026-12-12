@@ -1,0 +1,4 @@
+time,pid,role,client_id,req_or_event,op,result
+2026-12-11 12:50:06.485,5664,archive,-,-,START,pid=5664
+2026-12-11 12:50:06.485,5664,archive,-,startup,PROBE,ACK
+2026-12-11 12:50:06.603,5664,archive,-,before,PROBE,ACK

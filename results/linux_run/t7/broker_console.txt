@@ -1,0 +1,234 @@
+[archive] pid=5726 started, file=/home/qwerty/LPNU/ОС/Lab07/run_linux/t7/events.csv
+[broker 12:50:06.652] pid=5723 archive_pid=5726 listening 127.0.0.1:50707
+[broker 12:50:06.710] connection from 127.0.0.1:60156
+[broker 12:50:06.710] connection from 127.0.0.1:60172
+[broker 12:50:06.710] L1 #1 HELLO -> OK
+[broker 12:50:06.711] - #1 DIAG -> OK
+[broker 12:50:06.714] - #2 DIAG -> OK
+[broker 12:50:06.714] L1 #52 QUIT -> OK
+[broker 12:50:06.714] L1 disconnected (QUIT)
+[broker 12:50:06.714] 127.0.0.1:60156 connection lost: EOF (без QUIT), resources released
+[broker 12:50:06.716] connection from 127.0.0.1:60182
+[broker 12:50:06.716] connection from 127.0.0.1:60190
+[broker 12:50:06.716] connection from 127.0.0.1:60206
+[broker 12:50:06.716] L1 #1 HELLO -> OK
+[broker 12:50:06.716] connection from 127.0.0.1:60208
+[broker 12:50:06.716] L3 #1 HELLO -> OK
+[broker 12:50:06.716] connection from 127.0.0.1:60228
+[broker 12:50:06.716] connection from 127.0.0.1:60232
+[broker 12:50:06.716] L2 #1 HELLO -> OK
+[broker 12:50:06.716] L4 #1 HELLO -> OK
+[broker 12:50:06.716] L5 #1 HELLO -> OK
+[broker 12:50:06.716] - #1 DIAG -> OK
+[broker 12:50:06.722] - #2 DIAG -> OK
+[broker 12:50:06.722] L5 #52 QUIT -> OK
+[broker 12:50:06.722] L2 #52 QUIT -> OK
+[broker 12:50:06.722] L1 #52 QUIT -> OK
+[broker 12:50:06.722] L4 #52 QUIT -> OK
+[broker 12:50:06.722] L5 disconnected (QUIT)
+[broker 12:50:06.722] L2 disconnected (QUIT)
+[broker 12:50:06.722] L1 disconnected (QUIT)
+[broker 12:50:06.722] L4 disconnected (QUIT)
+[broker 12:50:06.722] L3 #52 QUIT -> OK
+[broker 12:50:06.722] L3 disconnected (QUIT)
+[broker 12:50:06.722] 127.0.0.1:60182 connection lost: EOF (без QUIT), resources released
+[broker 12:50:06.723] connection from 127.0.0.1:60238
+[broker 12:50:06.723] connection from 127.0.0.1:60240
+[broker 12:50:06.724] connection from 127.0.0.1:60252
+[broker 12:50:06.724] L1 #1 HELLO -> OK
+[broker 12:50:06.724] connection from 127.0.0.1:60254
+[broker 12:50:06.724] L2 #1 HELLO -> OK
+[broker 12:50:06.724] connection from 127.0.0.1:60264
+[broker 12:50:06.724] L3 #1 HELLO -> OK
+[broker 12:50:06.724] connection from 127.0.0.1:60276
+[broker 12:50:06.724] L4 #1 HELLO -> OK
+[broker 12:50:06.724] connection from 127.0.0.1:60282
+[broker 12:50:06.724] L5 #1 HELLO -> OK
+[broker 12:50:06.724] connection from 127.0.0.1:60298
+[broker 12:50:06.724] connection from 127.0.0.1:60314
+[broker 12:50:06.724] L6 #1 HELLO -> OK
+[broker 12:50:06.724] L8 #1 HELLO -> OK
+[broker 12:50:06.724] connection from 127.0.0.1:60332
+[broker 12:50:06.724] connection from 127.0.0.1:60328
+[broker 12:50:06.724] L9 #1 HELLO -> OK
+[broker 12:50:06.724] L7 #1 HELLO -> OK
+[broker 12:50:06.724] L10 #1 HELLO -> OK
+[broker 12:50:06.724] - #1 DIAG -> OK
+[broker 12:50:06.735] - #2 DIAG -> OK
+[broker 12:50:06.735] L2 #52 QUIT -> OK
+[broker 12:50:06.735] L6 #52 QUIT -> OK
+[broker 12:50:06.735] L2 disconnected (QUIT)
+[broker 12:50:06.735] L6 disconnected (QUIT)
+[broker 12:50:06.735] L8 #52 QUIT -> OK
+[broker 12:50:06.735] L5 #52 QUIT -> OK
+[broker 12:50:06.735] L4 #52 QUIT -> OK
+[broker 12:50:06.735] L8 disconnected (QUIT)
+[broker 12:50:06.735] L9 #52 QUIT -> OK
+[broker 12:50:06.735] L1 #52 QUIT -> OK
+[broker 12:50:06.735] L5 disconnected (QUIT)
+[broker 12:50:06.735] L4 disconnected (QUIT)
+[broker 12:50:06.735] L7 #52 QUIT -> OK
+[broker 12:50:06.735] L1 disconnected (QUIT)
+[broker 12:50:06.735] L7 disconnected (QUIT)
+[broker 12:50:06.735] L9 disconnected (QUIT)
+[broker 12:50:06.735] L3 #52 QUIT -> OK
+[broker 12:50:06.735] L10 #52 QUIT -> OK
+[broker 12:50:06.735] L3 disconnected (QUIT)
+[broker 12:50:06.735] L10 disconnected (QUIT)
+[broker 12:50:06.735] 127.0.0.1:60238 connection lost: EOF (без QUIT), resources released
+[broker 12:50:06.737] connection from 127.0.0.1:60334
+[broker 12:50:06.737] connection from 127.0.0.1:60338
+[broker 12:50:06.737] L1 #1 HELLO -> OK
+[broker 12:50:06.737] - #1 DIAG -> OK
+[broker 12:50:06.740] - #2 DIAG -> OK
+[broker 12:50:06.740] L1 #52 QUIT -> OK
+[broker 12:50:06.740] L1 disconnected (QUIT)
+[broker 12:50:06.740] 127.0.0.1:60334 connection lost: EOF (без QUIT), resources released
+[broker 12:50:06.742] connection from 127.0.0.1:60352
+[broker 12:50:06.742] connection from 127.0.0.1:60364
+[broker 12:50:06.742] connection from 127.0.0.1:60370
+[broker 12:50:06.742] connection from 127.0.0.1:60382
+[broker 12:50:06.742] L1 #1 HELLO -> OK
+[broker 12:50:06.742] connection from 127.0.0.1:60398
+[broker 12:50:06.742] L2 #1 HELLO -> OK
+[broker 12:50:06.742] connection from 127.0.0.1:60410
+[broker 12:50:06.742] L3 #1 HELLO -> OK
+[broker 12:50:06.742] L4 #1 HELLO -> OK
+[broker 12:50:06.742] L5 #1 HELLO -> OK
+[broker 12:50:06.742] - #1 DIAG -> OK
+[broker 12:50:06.748] - #2 DIAG -> OK
+[broker 12:50:06.748] L2 #52 QUIT -> OK
+[broker 12:50:06.748] L1 #52 QUIT -> OK
+[broker 12:50:06.748] L1 disconnected (QUIT)
+[broker 12:50:06.748] L4 #52 QUIT -> OK
+[broker 12:50:06.748] L2 disconnected (QUIT)
+[broker 12:50:06.748] L3 #52 QUIT -> OK
+[broker 12:50:06.748] L4 disconnected (QUIT)
+[broker 12:50:06.748] L3 disconnected (QUIT)
+[broker 12:50:06.748] L5 #52 QUIT -> OK
+[broker 12:50:06.748] 127.0.0.1:60352 connection lost: EOF (без QUIT), resources released
+[broker 12:50:06.748] L5 disconnected (QUIT)
+[broker 12:50:06.749] connection from 127.0.0.1:60420
+[broker 12:50:06.749] connection from 127.0.0.1:60442
+[broker 12:50:06.750] connection from 127.0.0.1:60434
+[broker 12:50:06.750] L2 #1 HELLO -> OK
+[broker 12:50:06.750] L1 #1 HELLO -> OK
+[broker 12:50:06.750] connection from 127.0.0.1:60444
+[broker 12:50:06.750] connection from 127.0.0.1:60448
+[broker 12:50:06.750] L3 #1 HELLO -> OK
+[broker 12:50:06.750] connection from 127.0.0.1:60460
+[broker 12:50:06.750] connection from 127.0.0.1:60476
+[broker 12:50:06.750] L4 #1 HELLO -> OK
+[broker 12:50:06.750] L5 #1 HELLO -> OK
+[broker 12:50:06.750] connection from 127.0.0.1:60482
+[broker 12:50:06.750] L7 #1 HELLO -> OK
+[broker 12:50:06.750] connection from 127.0.0.1:60484
+[broker 12:50:06.750] connection from 127.0.0.1:60486
+[broker 12:50:06.750] L8 #1 HELLO -> OK
+[broker 12:50:06.750] connection from 127.0.0.1:60500
+[broker 12:50:06.750] L9 #1 HELLO -> OK
+[broker 12:50:06.750] L10 #1 HELLO -> OK
+[broker 12:50:06.750] L6 #1 HELLO -> OK
+[broker 12:50:06.750] - #1 DIAG -> OK
+[broker 12:50:06.762] - #2 DIAG -> OK
+[broker 12:50:06.762] L5 #52 QUIT -> OK
+[broker 12:50:06.762] L5 disconnected (QUIT)
+[broker 12:50:06.762] L1 #52 QUIT -> OK
+[broker 12:50:06.762] L1 disconnected (QUIT)
+[broker 12:50:06.762] L7 #52 QUIT -> OK
+[broker 12:50:06.762] L10 #52 QUIT -> OK
+[broker 12:50:06.762] L3 #52 QUIT -> OK
+[broker 12:50:06.762] L7 disconnected (QUIT)
+[broker 12:50:06.762] L8 #52 QUIT -> OK
+[broker 12:50:06.762] L10 disconnected (QUIT)
+[broker 12:50:06.762] L6 #52 QUIT -> OK
+[broker 12:50:06.762] L3 disconnected (QUIT)
+[broker 12:50:06.762] L4 #52 QUIT -> OK
+[broker 12:50:06.762] L2 #52 QUIT -> OK
+[broker 12:50:06.762] L9 #52 QUIT -> OK
+[broker 12:50:06.762] L4 disconnected (QUIT)
+[broker 12:50:06.762] L6 disconnected (QUIT)
+[broker 12:50:06.762] L2 disconnected (QUIT)
+[broker 12:50:06.762] L9 disconnected (QUIT)
+[broker 12:50:06.762] 127.0.0.1:60420 connection lost: EOF (без QUIT), resources released
+[broker 12:50:06.762] L8 disconnected (QUIT)
+[broker 12:50:06.764] connection from 127.0.0.1:60508
+[broker 12:50:06.764] connection from 127.0.0.1:60524
+[broker 12:50:06.764] L1 #1 HELLO -> OK
+[broker 12:50:06.764] - #1 DIAG -> OK
+[broker 12:50:06.767] - #2 DIAG -> OK
+[broker 12:50:06.767] L1 #52 QUIT -> OK
+[broker 12:50:06.767] L1 disconnected (QUIT)
+[broker 12:50:06.767] 127.0.0.1:60508 connection lost: EOF (без QUIT), resources released
+[broker 12:50:06.768] connection from 127.0.0.1:60536
+[broker 12:50:06.768] connection from 127.0.0.1:60542
+[broker 12:50:06.768] connection from 127.0.0.1:60544
+[broker 12:50:06.768] L1 #1 HELLO -> OK
+[broker 12:50:06.768] connection from 127.0.0.1:60566
+[broker 12:50:06.769] connection from 127.0.0.1:60554
+[broker 12:50:06.769] L2 #1 HELLO -> OK
+[broker 12:50:06.769] connection from 127.0.0.1:60568
+[broker 12:50:06.769] L4 #1 HELLO -> OK
+[broker 12:50:06.769] L3 #1 HELLO -> OK
+[broker 12:50:06.769] L5 #1 HELLO -> OK
+[broker 12:50:06.769] - #1 DIAG -> OK
+[broker 12:50:06.774] - #2 DIAG -> OK
+[broker 12:50:06.774] L3 #52 QUIT -> OK
+[broker 12:50:06.774] L1 #52 QUIT -> OK
+[broker 12:50:06.774] L3 disconnected (QUIT)
+[broker 12:50:06.774] L1 disconnected (QUIT)
+[broker 12:50:06.774] L4 #52 QUIT -> OK
+[broker 12:50:06.774] L2 #52 QUIT -> OK
+[broker 12:50:06.774] L4 disconnected (QUIT)
+[broker 12:50:06.774] L5 #52 QUIT -> OK
+[broker 12:50:06.774] L2 disconnected (QUIT)
+[broker 12:50:06.774] 127.0.0.1:60536 connection lost: EOF (без QUIT), resources released
+[broker 12:50:06.774] L5 disconnected (QUIT)
+[broker 12:50:06.776] connection from 127.0.0.1:60582
+[broker 12:50:06.776] connection from 127.0.0.1:60598
+[broker 12:50:06.776] connection from 127.0.0.1:60602
+[broker 12:50:06.776] connection from 127.0.0.1:60604
+[broker 12:50:06.776] L1 #1 HELLO -> OK
+[broker 12:50:06.776] L2 #1 HELLO -> OK
+[broker 12:50:06.776] connection from 127.0.0.1:60628
+[broker 12:50:06.776] connection from 127.0.0.1:60636
+[broker 12:50:06.776] L3 #1 HELLO -> OK
+[broker 12:50:06.776] connection from 127.0.0.1:60652
+[broker 12:50:06.776] L4 #1 HELLO -> OK
+[broker 12:50:06.776] L5 #1 HELLO -> OK
+[broker 12:50:06.776] connection from 127.0.0.1:60638
+[broker 12:50:06.776] L7 #1 HELLO -> OK
+[broker 12:50:06.776] connection from 127.0.0.1:60666
+[broker 12:50:06.776] connection from 127.0.0.1:60668
+[broker 12:50:06.776] L6 #1 HELLO -> OK
+[broker 12:50:06.776] L8 #1 HELLO -> OK
+[broker 12:50:06.776] connection from 127.0.0.1:60680
+[broker 12:50:06.776] L10 #1 HELLO -> OK
+[broker 12:50:06.776] L9 #1 HELLO -> OK
+[broker 12:50:06.777] - #1 DIAG -> OK
+[broker 12:50:06.787] - #2 DIAG -> OK
+[broker 12:50:06.787] L6 #52 QUIT -> OK
+[broker 12:50:06.787] L3 #52 QUIT -> OK
+[broker 12:50:06.787] L7 #52 QUIT -> OK
+[broker 12:50:06.787] L3 disconnected (QUIT)
+[broker 12:50:06.787] L7 disconnected (QUIT)
+[broker 12:50:06.787] L10 #52 QUIT -> OK
+[broker 12:50:06.787] L6 disconnected (QUIT)
+[broker 12:50:06.787] L10 disconnected (QUIT)
+[broker 12:50:06.787] L5 #52 QUIT -> OK
+[broker 12:50:06.787] L9 #52 QUIT -> OK
+[broker 12:50:06.787] L8 #52 QUIT -> OK
+[broker 12:50:06.787] L9 disconnected (QUIT)
+[broker 12:50:06.787] L1 #52 QUIT -> OK
+[broker 12:50:06.787] L4 #52 QUIT -> OK
+[broker 12:50:06.787] L5 disconnected (QUIT)
+[broker 12:50:06.787] L1 disconnected (QUIT)
+[broker 12:50:06.787] L8 disconnected (QUIT)
+[broker 12:50:06.787] L4 disconnected (QUIT)
+[broker 12:50:06.787] L2 #52 QUIT -> OK
+[broker 12:50:06.788] 127.0.0.1:60582 connection lost: EOF (без QUIT), resources released
+[broker 12:50:06.788] L2 disconnected (QUIT)
+[broker 12:50:06.788] signal Terminated, shutting down
+[archive] pid=5726 exit code=0
+[broker 12:50:06.788] archive pid=5726 exited code=0
+[broker 12:50:06.788] stopped

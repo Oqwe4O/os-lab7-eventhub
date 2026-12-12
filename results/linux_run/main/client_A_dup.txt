@@ -1,0 +1,5 @@
+[A 12:50:06.094] ** pid=5591 connected to 127.0.0.1:50707
+[A 12:50:06.094] >> REQ;1;A;HELLO
+[A 12:50:06.094] << RES;1;ERR;DUPLICATE
+[A 12:50:06.094] !! HELLO rejected, exit
+[A 12:50:06.094] !! connection closed: EOF

@@ -1,0 +1,48 @@
+[archive] pid=5283 started, file=/home/qwerty/LPNU/ОС/Lab07/run_linux/main/events.csv
+[broker 12:50:05.132] pid=5281 archive_pid=5283 listening 127.0.0.1:50707
+[broker 12:50:05.193] connection from 127.0.0.1:60090
+[broker 12:50:05.193] A #1 HELLO -> OK
+[broker 12:50:05.251] connection from 127.0.0.1:60102
+[broker 12:50:05.251] B #1 HELLO -> OK
+[broker 12:50:05.310] connection from 127.0.0.1:60116
+[broker 12:50:05.310] C #1 HELLO -> OK
+[broker 12:50:05.447] A #3 SUB TEMP -> OK SUBSCRIBED
+[broker 12:50:05.454] B #3 SUB BUILD -> OK SUBSCRIBED
+[broker 12:50:05.458] A #4 SUB TEMP -> OK ALREADY
+[broker 12:50:05.501] C #3 PUB E1 -> OK E1 TEMP delivered=1
+[broker 12:50:05.526] C #4 PUB E2 -> OK E2 BUILD delivered=1
+[broker 12:50:05.531] C #5 PUB E3 -> OK E3 TEMP delivered=1
+[broker 12:50:05.612] A #5 UNSUB TEMP -> OK UNSUBSCRIBED
+[broker 12:50:05.621] C #6 PUB E4 -> OK E4 TEMP delivered=0
+[broker 12:50:05.626] C #7 PUB E2 -> ERR DUPLICATE
+[broker 12:50:05.633] C #8 STATS -> OK TEMP=3,BUILD=1
+[broker 12:50:05.647] C #9 SUB TEMP -> OK SUBSCRIBED
+[broker 12:50:05.650] A #6 PUB E5 -> OK E5 TEMP delivered=1
+[broker 12:50:05.650] B #4 PUB E6 -> OK E6 TEMP delivered=1
+[broker 12:50:05.715] B #5 PUB E7 -> ERR DUPLICATE
+[broker 12:50:05.715] A #7 PUB E7 -> OK E7 BUILD delivered=1
+[broker 12:50:05.726] C #11 STATS -> OK TEMP=5,BUILD=2
+[broker 12:50:05.731] A #8 FOO -> ERR UNKNOWN_OP
+[broker 12:50:05.737] A #9 PUB E8 -> ERR NOT_FOUND
+[broker 12:50:05.742] A #10 PUB E8 -> ERR BAD_REQUEST
+[broker 12:50:05.746] A #11 PUB E8 -> ERR BAD_REQUEST
+[broker 12:50:05.750] A #12 UNSUB BUILD -> ERR BAD_STATE
+[broker 12:50:06.094] connection from 127.0.0.1:60118
+[broker 12:50:06.094] 127.0.0.1:60118 HELLO A -> ERR DUPLICATE
+[broker 12:50:06.094] 127.0.0.1:60118 connection lost: EOF (без QUIT), resources released
+[broker 12:50:06.384] B connection lost: EOF (без QUIT), resources released
+[broker 12:50:06.390] C #12 STATS -> OK TEMP=5,BUILD=2
+[broker 12:50:06.409] C #13 PUB E8 -> OK E8 BUILD delivered=0
+[broker 12:50:06.473] connection from 127.0.0.1:60134
+[broker 12:50:06.474] B #1 HELLO -> OK
+[broker 12:50:06.474] B #2 STATS -> OK TEMP=5,BUILD=3
+[broker 12:50:06.474] B #3 QUIT -> OK
+[broker 12:50:06.474] B disconnected (QUIT)
+[broker 12:50:06.476] A #15 QUIT -> OK
+[broker 12:50:06.476] A disconnected (QUIT)
+[broker 12:50:06.476] C #14 QUIT -> OK
+[broker 12:50:06.476] C disconnected (QUIT)
+[broker 12:50:06.479] signal Terminated, shutting down
+[archive] pid=5283 exit code=0
+[broker 12:50:06.479] archive pid=5283 exited code=0
+[broker 12:50:06.479] stopped

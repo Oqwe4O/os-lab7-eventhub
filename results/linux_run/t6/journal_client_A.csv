@@ -1,0 +1,8 @@
+time,pid,role,client_id,req_or_event,op,result
+2026-12-11 12:50:06.546,5672,client,A,1,HELLO,OK;WELCOME;A;5661
+2026-12-11 12:50:06.603,5672,client,A,2,PROBE;before,OK;PROBE;before
+2026-12-11 12:50:06.614,5672,client,A,3,PROBE;after,ERR;HELPER_ERROR
+2026-12-11 12:50:06.623,5672,client,A,4,PUB;E1;TEMP;1,ERR;HELPER_ERROR
+2026-12-11 12:50:06.631,5672,client,A,5,STATS,OK;TEMP=0,BUILD=0;SUBS=-
+2026-12-11 12:50:06.639,5672,client,A,6,DIAG,OK;pid=5661;archive_pid=5664;archive=dead;cpu_ms=3;rss_kb=4452;clients=1
+2026-12-11 12:50:06.644,5672,client,A,7,QUIT,OK;BYE

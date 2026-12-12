@@ -1,0 +1,13 @@
+[archive] pid=5664 started, file=/home/qwerty/LPNU/ОС/Lab07/run_linux/t6/events.csv
+[broker 12:50:06.485] pid=5661 archive_pid=5664 listening 127.0.0.1:50707
+[broker 12:50:06.546] connection from 127.0.0.1:60144
+[broker 12:50:06.546] A #1 HELLO -> OK
+[broker 12:50:06.609] archive pid=5664 killed by signal 15
+[broker 12:50:06.614] A #3 PROBE after -> ERR HELPER_ERROR
+[broker 12:50:06.623] A #4 PUB E1 -> ERR HELPER_ERROR
+[broker 12:50:06.631] A #5 STATS -> OK TEMP=0,BUILD=0
+[broker 12:50:06.639] A #6 DIAG -> OK
+[broker 12:50:06.644] A #7 QUIT -> OK
+[broker 12:50:06.644] A disconnected (QUIT)
+[broker 12:50:06.645] signal Terminated, shutting down
+[broker 12:50:06.645] stopped
