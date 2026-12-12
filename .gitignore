@@ -1,0 +1,12 @@
+linux_project/bin/
+linux_project/obj/
+linux_project/.vs/
+linux_project/x64/
+run/
+run_linux/
+run_demo/
+*.o
+*.user
+report/
+CLAUDE.md
+*.zip
